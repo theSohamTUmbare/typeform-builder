@@ -37,7 +37,7 @@ export function AddQuestionMenu({
                 }}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                <span className={`flex h-8 w-8 items-center justify-center rounded-md ${meta.color}`}>
                   <Icon size={16} />
                 </span>
                 <span>

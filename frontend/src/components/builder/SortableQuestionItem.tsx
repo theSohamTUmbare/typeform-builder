@@ -51,10 +51,15 @@ export function SortableQuestionItem({
       </button>
 
       <button onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-neutral-100 text-[11px] font-semibold text-neutral-500 dark:bg-neutral-800">
-          {index + 1}
+        <span className="text-[11px] font-semibold text-neutral-400">{index + 1}</span>
+        <span
+          className={cn(
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded",
+            meta.color,
+          )}
+        >
+          <Icon size={13} />
         </span>
-        <Icon size={14} className="shrink-0 text-neutral-400" />
         <span className="truncate">
           {question.title || <span className="text-neutral-400">Untitled question</span>}
         </span>

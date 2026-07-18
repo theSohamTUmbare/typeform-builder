@@ -174,7 +174,7 @@ function SummaryTab({ stats }: { stats: FormStats }) {
           <div key={q.question_id} className="card p-5">
             <div className="mb-3 flex items-start justify-between gap-4">
               <h3 className="font-semibold">{q.title || "Untitled question"}</h3>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-500 dark:bg-neutral-800">
+              <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${meta.color}`}>
                 <meta.icon size={12} /> {meta.label}
               </span>
             </div>

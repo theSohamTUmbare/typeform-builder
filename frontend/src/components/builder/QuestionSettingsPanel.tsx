@@ -26,7 +26,7 @@ export function QuestionSettingsPanel({ question, onPatch }: Props) {
   return (
     <div className="space-y-5 p-5">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+        <span className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium ${meta.color}`}>
           <meta.icon size={13} /> {meta.label}
         </span>
       </div>
