@@ -15,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ArrowLeft, BarChart3, Check, Eye, Loader2, Send, Settings, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Eye, Loader2, Send, Settings, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,7 +24,6 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { QUESTION_TYPE_MAP } from "@/lib/questionTypes";
 import type { Form, Question, QuestionType } from "@/lib/types";
-import { Logo } from "@/components/ui/Logo";
 import { Modal } from "@/components/ui/Modal";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AddQuestionMenu } from "./AddQuestionMenu";
@@ -227,15 +226,19 @@ export function Builder({ formId }: { formId: string }) {
 
   return (
     <div className="flex h-screen flex-col">
-      {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="btn-ghost h-9 w-9 !px-0" aria-label="Back">
+      {/* Top bar — breadcrumb + title (left), Content/Results tabs (center),
+          actions (right), mirroring Typeform's builder header. */}
+      <header className="relative flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link href="/" className="btn-ghost h-9 w-9 !px-0" aria-label="Back to forms">
             <ArrowLeft size={18} />
           </Link>
-          <div className="hidden sm:block"><Logo /></div>
+          <Link href="/" className="hidden text-sm text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 sm:inline">
+            Forms
+          </Link>
+          <span className="hidden text-neutral-300 dark:text-neutral-600 sm:inline">/</span>
           <input
-            className="w-48 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-neutral-200 focus:border-accent focus:outline-none dark:hover:border-neutral-700 sm:w-64"
+            className="w-40 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-neutral-200 focus:border-accent focus:outline-none dark:hover:border-neutral-700 sm:w-52"
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
             aria-label="Form title"
@@ -243,10 +246,20 @@ export function Builder({ formId }: { formId: string }) {
           <SaveIndicator state={saveState} />
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link href={`/forms/${form.id}/results`} className="btn-ghost hidden sm:inline-flex">
-            <BarChart3 size={16} /> Results
+        {/* Center tabs */}
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
+          <span className="rounded-md bg-neutral-100 px-3 py-1.5 text-sm font-medium dark:bg-neutral-800">
+            Content
+          </span>
+          <Link
+            href={`/forms/${form.id}/results`}
+            className="rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          >
+            Results
           </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
           <button
             className="btn-ghost h-9 w-9 !px-0"
             onClick={() => setSettingsOpen(true)}

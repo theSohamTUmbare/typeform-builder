@@ -3,10 +3,13 @@
 import {
   ArrowLeft,
   BarChart3,
+  CalendarDays,
   Download,
   Loader2,
+  MonitorSmartphone,
   Pencil,
   Table2,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -75,14 +78,19 @@ export function ResultsView({ formId }: { formId: string }) {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-bold">{form.title}</h1>
-        <p className="text-sm text-neutral-500">Responses & insights</p>
+        {/* Filter placeholders (mocked, like Typeform's Results header) */}
+        <div className="mb-6 flex flex-wrap gap-2">
+          <FilterChip icon={CalendarDays} label="All time" />
+          <FilterChip icon={MonitorSmartphone} label="All devices" />
+        </div>
 
-        {/* Stat cards */}
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <StatCard label="Views" value={stats.total_views} />
-          <StatCard label="Submissions" value={stats.total_submissions} />
-          <StatCard label="Completion rate" value={`${stats.completion_rate}%`} />
+        {/* Big picture stat row */}
+        <h2 className="text-xl font-bold">Big picture</h2>
+        <div className="mt-4 flex flex-wrap gap-x-12 gap-y-6 border-b border-neutral-200 pb-8 dark:border-neutral-800">
+          <BigStat label="Starts" value={stats.total_views} />
+          <BigStat label="Submissions" value={stats.total_submissions} />
+          <BigStat label="Completion rate" value={`${stats.completion_rate}%`} />
+          <BigStat label="Questions" value={form.questions.length} />
         </div>
 
         {/* Tabs */}
@@ -131,12 +139,23 @@ export function ResultsView({ formId }: { formId: string }) {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string | number }) {
+function BigStat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="card p-4">
-      <p className="text-xs uppercase tracking-wide text-neutral-400">{label}</p>
-      <p className="mt-1 text-3xl font-bold">{value}</p>
+    <div>
+      <p className="text-sm text-neutral-500 dark:text-neutral-400">{label}</p>
+      <p className="mt-1 text-4xl font-bold tabular-nums">{value}</p>
     </div>
+  );
+}
+
+function FilterChip({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <span
+      className="inline-flex cursor-default items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+      title="Coming soon"
+    >
+      <Icon size={15} /> {label}
+    </span>
   );
 }
 
