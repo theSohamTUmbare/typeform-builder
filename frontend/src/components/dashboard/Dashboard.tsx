@@ -272,6 +272,7 @@ type Actions = {
 function ActionsMenu({ form, actions }: { form: FormSummary; actions: Actions }) {
   return (
     <DropdownMenu
+      direction="auto"
       trigger={
         <span className="btn-ghost h-8 w-8 !px-0" aria-label="Form actions">
           <MoreHorizontal size={18} />

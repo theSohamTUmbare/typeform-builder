@@ -6,11 +6,21 @@ interface DropdownMenuProps {
   trigger: React.ReactNode;
   children: (close: () => void) => React.ReactNode;
   align?: "left" | "right";
+  /** Open the menu above the trigger instead of below (e.g. when the trigger
+   *  sits at the bottom of a scroll container). "auto" flips to "up" when
+   *  there isn't enough room below. */
+  direction?: "up" | "down" | "auto";
 }
 
 /** Minimal click-outside dropdown used for the per-form action menus. */
-export function DropdownMenu({ trigger, children, align = "right" }: DropdownMenuProps) {
+export function DropdownMenu({
+  trigger,
+  children,
+  align = "right",
+  direction = "down",
+}: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(direction === "up");
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,6 +31,16 @@ export function DropdownMenu({ trigger, children, align = "right" }: DropdownMen
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
+  // Decide flip direction when opening.
+  useEffect(() => {
+    if (!open) return;
+    if (direction === "up") return setOpenUp(true);
+    if (direction === "down") return setOpenUp(false);
+    // auto: flip up when the trigger is in the lower third of the viewport.
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) setOpenUp(rect.bottom > window.innerHeight - 320);
+  }, [open, direction]);
+
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
@@ -29,7 +49,9 @@ export function DropdownMenu({ trigger, children, align = "right" }: DropdownMen
       {open && (
         <div
           role="menu"
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} z-40 mt-1 w-48 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg animate-fade-in dark:border-neutral-800 dark:bg-neutral-900`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} ${
+            openUp ? "bottom-full mb-1" : "top-full mt-1"
+          } z-40 max-h-[70vh] min-w-[11rem] overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg animate-fade-in dark:border-neutral-800 dark:bg-neutral-900`}
         >
           {children(() => setOpen(false))}
         </div>

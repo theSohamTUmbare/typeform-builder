@@ -17,6 +17,7 @@ export function AddQuestionMenu({
   return (
     <DropdownMenu
       align="left"
+      direction="up"
       trigger={
         <span className={full ? "btn-outline w-full" : "btn-primary"}>
           <Plus size={16} /> Add question

@@ -45,10 +45,12 @@ export function Builder({ formId }: { formId: string }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Pending question edits are buffered here and flushed on a debounce so
-  // typing stays snappy and we don't hammer the API on every keystroke.
+  // Pending edits are buffered in refs (not state) and flushed on a debounce so
+  // typing stays snappy AND `flush` can read the latest values without being
+  // recreated on every keystroke (which would otherwise cause a stale-closure
+  // save of the previous value).
   const pendingRef = useRef<Record<string, Partial<Question>>>({});
-  const titleDirtyRef = useRef(false);
+  const pendingTitleRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sensors = useSensors(
@@ -69,9 +71,9 @@ export function Builder({ formId }: { formId: string }) {
 
   const flush = useCallback(async () => {
     const patches = pendingRef.current;
-    const titleDirty = titleDirtyRef.current;
+    const pendingTitle = pendingTitleRef.current;
     pendingRef.current = {};
-    titleDirtyRef.current = false;
+    pendingTitleRef.current = null;
 
     const jobs: Promise<unknown>[] = [];
     for (const [qid, patch] of Object.entries(patches)) {
@@ -85,8 +87,10 @@ export function Builder({ formId }: { formId: string }) {
         }),
       );
     }
-    if (titleDirty) {
-      jobs.push(api.updateForm(formId, { title: title.trim() || "Untitled form" }));
+    if (pendingTitle !== null) {
+      jobs.push(
+        api.updateForm(formId, { title: pendingTitle.trim() || "Untitled form" }),
+      );
     }
     if (jobs.length === 0) return;
 
@@ -99,7 +103,7 @@ export function Builder({ formId }: { formId: string }) {
       toast.error("Failed to save changes");
       setSaveState("idle");
     }
-  }, [formId, title]);
+  }, [formId]);
 
   const scheduleSave = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -134,7 +138,7 @@ export function Builder({ formId }: { formId: string }) {
 
   function onTitleChange(value: string) {
     setTitle(value);
-    titleDirtyRef.current = true;
+    pendingTitleRef.current = value;
     scheduleSave();
   }
 
