@@ -43,9 +43,11 @@ Built for the Scaler SDE Fullstack assignment.
     configurable rating scale.
   - **Live preview** of each question exactly as the respondent sees it.
   - Autosave (debounced) with a save indicator.
-- **Form management (CRUD)** — dashboard listing every form with draft/published
-  status, question count, and response count. Create, rename, duplicate, delete,
-  and publish / unpublish (which generates the shareable public link).
+- **Form management (CRUD)** — a Typeform-style workspace: left sidebar
+  (workspace switcher, search, response quota), **List / Grid** view toggle, and
+  a form list showing draft/published status, question count, and response /
+  completed counts. Create, rename, duplicate, delete, and publish / unpublish
+  (which generates the shareable public link). Search filters forms by title.
 - **Respondent flow** — public, no-login, full-screen, one question at a time:
   - Smooth animated transitions between questions.
   - **Keyboard navigation** (Enter / ↓ to advance, ↑ to go back) and a progress bar.

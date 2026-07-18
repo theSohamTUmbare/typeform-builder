@@ -69,7 +69,8 @@ class FormSummary(BaseModel):
     created_at: datetime
     updated_at: datetime
     question_count: int = 0
-    response_count: int = 0
+    response_count: int = 0  # total responses (incl. partial)
+    completed_count: int = 0  # completed submissions only
 
 
 class FormOut(BaseModel):

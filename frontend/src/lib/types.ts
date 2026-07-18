@@ -65,6 +65,7 @@ export interface FormSummary {
   updated_at: string;
   question_count: number;
   response_count: number;
+  completed_count: number;
 }
 
 export interface Answer {

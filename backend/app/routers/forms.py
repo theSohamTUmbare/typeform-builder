@@ -38,7 +38,12 @@ def list_forms(db: Session = Depends(get_db)):
             select(Question.form_id, func.count(Question.id)).group_by(Question.form_id)
         ).all()
     )
-    r_counts = dict(
+    total_counts = dict(
+        db.execute(
+            select(Response.form_id, func.count(Response.id)).group_by(Response.form_id)
+        ).all()
+    )
+    completed_counts = dict(
         db.execute(
             select(Response.form_id, func.count(Response.id))
             .where(Response.completed.is_(True))
@@ -57,7 +62,8 @@ def list_forms(db: Session = Depends(get_db)):
                 created_at=f.created_at,
                 updated_at=f.updated_at,
                 question_count=q_counts.get(f.id, 0),
-                response_count=r_counts.get(f.id, 0),
+                response_count=total_counts.get(f.id, 0),
+                completed_count=completed_counts.get(f.id, 0),
             )
         )
     return result
