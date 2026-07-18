@@ -1,0 +1,26 @@
+# Render Blueprint — one-click deploy for the FastAPI backend.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# The frontend (Next.js) deploys separately on Vercel; set NEXT_PUBLIC_API_URL
+# there to this service's URL. After the first deploy, set CORS_ORIGINS on this
+# service to your Vercel domain.
+services:
+  - type: web
+    name: typeform-clone-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # A persistent disk so the SQLite database survives restarts/redeploys.
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////var/data/typeform.db
+      - key: AUTO_SEED
+        value: "true"
+      - key: CORS_ORIGINS
+        value: "*"
