@@ -57,7 +57,7 @@ export function BuilderPreview({
             />
           </div>
           <div className="mt-8">
-            <span className="btn-accent pointer-events-none">OK ✓</span>
+            <span className="btn-primary pointer-events-none">OK ✓</span>
           </div>
         </div>
       </div>

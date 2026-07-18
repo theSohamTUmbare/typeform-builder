@@ -193,11 +193,11 @@ export function FormRunner({ formId }: { formId: string }) {
                 </p>
               )}
               <button
-                className="btn-accent mt-8 px-6 py-3 text-base"
+                className="btn-primary mt-8 px-6 py-3 text-base"
                 onClick={begin}
                 disabled={questions.length === 0}
               >
-                Start <span className="ml-1 text-white/70">press Enter ↵</span>
+                Start <span className="ml-1 opacity-70">press Enter ↵</span>
               </button>
               {questions.length === 0 && (
                 <p className="mt-4 text-sm text-neutral-400">
@@ -238,7 +238,7 @@ export function FormRunner({ formId }: { formId: string }) {
 
               <div className="mt-8 flex items-center gap-3">
                 <button
-                  className="btn-accent px-6 py-2.5 text-base"
+                  className="btn-primary px-6 py-2.5 text-base"
                   onClick={goNext}
                   disabled={submitting}
                 >

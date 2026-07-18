@@ -91,7 +91,14 @@ export function QuestionInput({
                   : "border-neutral-300 hover:border-neutral-500 dark:border-neutral-600",
               )}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded border border-current text-sm font-semibold">
+              <span
+                className={cn(
+                  "flex h-7 w-7 items-center justify-center rounded-md border text-sm font-semibold",
+                  value === opt
+                    ? "border-accent text-accent"
+                    : "border-neutral-300 bg-white text-neutral-500 dark:border-neutral-500 dark:bg-neutral-900 dark:text-neutral-300",
+                )}
+              >
                 {opt === "yes" ? "Y" : "N"}
               </span>
               {opt}
@@ -138,7 +145,14 @@ export function QuestionInput({
                     : "border-neutral-300 hover:border-neutral-500 dark:border-neutral-600",
                 )}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded border border-current text-sm font-semibold">
+                <span
+                  className={cn(
+                    "flex h-7 w-7 items-center justify-center rounded-md border text-sm font-semibold",
+                    active
+                      ? "border-accent text-accent"
+                      : "border-neutral-300 bg-white text-neutral-500 dark:border-neutral-500 dark:bg-neutral-900 dark:text-neutral-300",
+                  )}
+                >
                   {LETTERS[i] ?? i + 1}
                 </span>
                 {c.label}
