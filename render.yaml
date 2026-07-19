@@ -18,6 +18,11 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      # Render's Blueprint deploys read this env var to select the Python
+      # version (runtime.txt is not honoured here). Pinned to match
+      # requirements.txt, which has no prebuilt wheels for newer interpreters.
+      - key: PYTHON_VERSION
+        value: "3.11.9"
       - key: AUTO_SEED
         value: "true"
       - key: CORS_ORIGINS
