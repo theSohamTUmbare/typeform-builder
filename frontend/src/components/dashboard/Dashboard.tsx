@@ -339,7 +339,9 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
 
 function ListView({ forms, actions }: { forms: FormSummary[]; actions: Actions }) {
   return (
-    <div className="overflow-hidden">
+    // No overflow-hidden here: it would clip each row's action-menu popover,
+    // which needs to render outside the row's own bounds.
+    <div>
       {/* Column header */}
       <div className="hidden grid-cols-[1fr_100px_100px_140px_40px] items-center gap-4 border-b border-neutral-200 px-3 pb-2 text-xs font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800 sm:grid">
         <span>Name</span>
