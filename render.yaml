@@ -4,6 +4,11 @@
 # The frontend (Next.js) deploys separately on Vercel; set NEXT_PUBLIC_API_URL
 # there to this service's URL. After the first deploy, set CORS_ORIGINS on this
 # service to your Vercel domain.
+#
+# Free tier note: the filesystem is ephemeral, so the SQLite DB resets on each
+# redeploy/cold start. AUTO_SEED re-seeds the sample forms + responses on boot,
+# so the demo is always populated. For permanent storage, upgrade the plan and
+# add a persistent disk (see the commented block below).
 services:
   - type: web
     name: typeform-clone-api
@@ -12,15 +17,14 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    # A persistent disk so the SQLite database survives restarts/redeploys.
-    disk:
-      name: data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: DATABASE_URL
-        value: sqlite:////var/data/typeform.db
       - key: AUTO_SEED
         value: "true"
       - key: CORS_ORIGINS
         value: "*"
+    # For persistent responses across restarts, use a paid plan and uncomment:
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and set DATABASE_URL: sqlite:////var/data/typeform.db

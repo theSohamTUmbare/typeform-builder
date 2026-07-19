@@ -283,8 +283,10 @@ The frontend and backend deploy independently.
 ### Backend → Render (or Railway)
 
 - This repo includes `render.yaml`. On Render, choose **New → Blueprint** and
-  point it at the repo; it provisions the service with a persistent disk for
-  SQLite and `AUTO_SEED=true` (so the demo ships with sample data).
+  point it at the repo; it provisions the free web service with `AUTO_SEED=true`
+  (so the demo always boots with sample forms + responses). The free tier's
+  filesystem is ephemeral — live-collected responses reset on redeploy/cold
+  start; add a paid persistent disk (see `render.yaml`) for permanent storage.
 - Manual alternative: root directory `backend`, build `pip install -r
   requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 - After deploy, set `CORS_ORIGINS` to your frontend URL.
@@ -305,8 +307,8 @@ The frontend and backend deploy independently.
 - **Respondent flow requires no auth** — anyone with a published form's link can
   fill it out.
 - **SQLite** is used directly (no migration tool); tables are created on startup.
-  A production system would add Alembic migrations. On Render, a persistent disk
-  keeps the SQLite file across restarts.
+  A production system would add Alembic migrations and a managed database or a
+  persistent disk for the SQLite file.
 - **Placeholder sections** (theme customization, integrations / webhooks, team
   sharing, payment & file-upload question types) are shown as "Coming soon", as
   allowed. The thank-you screen setting and **basic branching** are fully
