@@ -1,16 +1,18 @@
 "use client";
 
 import { QUESTION_TYPE_MAP } from "@/lib/questionTypes";
-import type { Choice, Question, QuestionType } from "@/lib/types";
+import type { Choice, LogicRule, Question, QuestionType } from "@/lib/types";
 import { ChoicesEditor } from "./ChoicesEditor";
+import { LogicEditor } from "./LogicEditor";
 
 interface Props {
   question: Question | null;
+  questions: Question[];
   onPatch: (patch: Partial<Question>) => void;
 }
 
 /** Right-hand panel that edits the currently selected question's settings. */
-export function QuestionSettingsPanel({ question, onPatch }: Props) {
+export function QuestionSettingsPanel({ question, questions, onPatch }: Props) {
   if (!question) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center text-sm text-neutral-400">
@@ -122,6 +124,12 @@ export function QuestionSettingsPanel({ question, onPatch }: Props) {
           onChange={(v) => onPatch({ required: v })}
         />
       </div>
+
+      <LogicEditor
+        question={question}
+        questions={questions}
+        onChange={(logic: LogicRule[]) => setOptions({ logic })}
+      />
     </div>
   );
 }

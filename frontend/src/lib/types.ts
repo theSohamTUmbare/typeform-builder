@@ -16,10 +16,21 @@ export interface Choice {
   label: string;
 }
 
+/** A basic conditional-branching rule: if the answer equals `value`, jump to
+ *  the target question (`to` = a question id, or END_TARGET for the end). */
+export interface LogicRule {
+  value: string;
+  to: string;
+}
+
+/** Sentinel target meaning "jump straight to the thank-you screen". */
+export const END_TARGET = "__end__";
+
 export interface QuestionOptions {
   choices?: Choice[];
   allow_multiple?: boolean;
   max?: number; // rating scale
+  logic?: LogicRule[]; // basic conditional branching (bonus)
   [key: string]: unknown;
 }
 

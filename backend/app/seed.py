@@ -62,9 +62,12 @@ def seed():
                options={"allow_multiple": True, "choices": [
                    {"label": "Dashboard"}, {"label": "Reports"},
                    {"label": "Integrations"}, {"label": "Mobile app"}]}),
+            # Basic branching (bonus): happy responders skip straight to the end;
+            # only those who wouldn't recommend us get asked for comments.
             _q(4, QuestionType.yes_no, "Would you recommend us to a friend?",
-               required=True),
-            _q(5, QuestionType.long_text, "Any additional comments?",
+               required=True,
+               options={"logic": [{"value": "yes", "to": "__end__"}]}),
+            _q(5, QuestionType.long_text, "What could we do better?",
                description="Optional — we read every response."),
         ]
         db.add(feedback)

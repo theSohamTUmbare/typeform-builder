@@ -339,7 +339,11 @@ export function Builder({ formId }: { formId: string }) {
 
         {/* Right: settings */}
         <aside className="w-80 shrink-0 overflow-y-auto border-l border-neutral-200 dark:border-neutral-800">
-          <QuestionSettingsPanel question={selected} onPatch={patchQuestion} />
+          <QuestionSettingsPanel
+            question={selected}
+            questions={form.questions}
+            onPatch={patchQuestion}
+          />
         </aside>
       </div>
 

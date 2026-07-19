@@ -65,6 +65,12 @@ Built for the Scaler SDE Fullstack assignment.
 
 ### Bonus features included
 
+- **Basic conditional branching / logic jumps** — single-select questions
+  (yes/no, dropdown, single-choice) can route respondents to a later question or
+  straight to the end based on their answer. Rules are configured per question in
+  the builder and honoured (with back-navigation) in the respondent flow. The
+  seeded feedback form demonstrates it: people who *would* recommend us skip
+  straight to the end.
 - **Dark mode** (system-independent toggle, everywhere).
 - **CSV export** of responses.
 - **Completion-rate tracking** — an in-progress response is recorded when a
@@ -301,10 +307,10 @@ The frontend and backend deploy independently.
 - **SQLite** is used directly (no migration tool); tables are created on startup.
   A production system would add Alembic migrations. On Render, a persistent disk
   keeps the SQLite file across restarts.
-- **Placeholder sections** (theme customization, logic jumps / branching,
-  integrations / webhooks, team sharing, payment & file-upload question types)
-  are shown as "Coming soon", as allowed. The thank-you screen setting is fully
-  functional.
+- **Placeholder sections** (theme customization, integrations / webhooks, team
+  sharing, payment & file-upload question types) are shown as "Coming soon", as
+  allowed. The thank-you screen setting and **basic branching** are fully
+  functional; advanced multi-condition logic remains out of scope.
 - **Auto-seed** only runs when the database is empty (guarded by `AUTO_SEED`),
   so restarting the hosted demo never wipes real submissions.
 - **Validation** happens on both client (instant feedback) and server (source of

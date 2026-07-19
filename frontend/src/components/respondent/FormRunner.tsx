@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Check, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, ApiError } from "@/lib/api";
-import type { Form } from "@/lib/types";
+import { END_TARGET, type Form } from "@/lib/types";
 import { validateAnswer } from "@/lib/validateAnswer";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { QuestionInput } from "./QuestionInput";
@@ -19,6 +19,7 @@ export function FormRunner({ formId }: { formId: string }) {
   const [notFound, setNotFound] = useState(false);
   const [phase, setPhase] = useState<Phase>("welcome");
   const [index, setIndex] = useState(0);
+  const [history, setHistory] = useState<number[]>([]); // visited indices, for Back
   const [direction, setDirection] = useState(1);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +37,8 @@ export function FormRunner({ formId }: { formId: string }) {
   const current = questions[index];
 
   const begin = useCallback(async () => {
+    setIndex(0);
+    setHistory([]);
     setPhase("questions");
     // Register an in-progress response for completion-rate tracking. Best-effort.
     try {
@@ -67,29 +70,58 @@ export function FormRunner({ formId }: { formId: string }) {
     [formId],
   );
 
-  const goNext = useCallback(() => {
-    if (!current) return;
-    const err = validateAnswer(current, answers[current.id]);
-    if (err) {
-      setError(err);
-      return;
-    }
-    setError(null);
-    if (index < questions.length - 1) {
-      setDirection(1);
-      setIndex((i) => i + 1);
-    } else {
-      submit(answers);
-    }
-  }, [current, answers, index, questions.length, submit]);
+  // Resolve the next step from a question given its answer. Honours basic
+  // branching rules stored in options.logic; otherwise goes to the next
+  // question in order. Returns a target index or "end".
+  const resolveNext = useCallback(
+    (q: (typeof questions)[number], idx: number, value: unknown): number | "end" => {
+      const rules = q.options?.logic;
+      if (Array.isArray(rules) && rules.length > 0) {
+        const answerVal = Array.isArray(value) ? value[0] : value;
+        const match = rules.find((r) => r.value === String(answerVal));
+        if (match) {
+          if (match.to === END_TARGET) return "end";
+          const targetIdx = questions.findIndex((x) => x.id === match.to);
+          if (targetIdx >= 0) return targetIdx;
+        }
+      }
+      return idx + 1 <= questions.length - 1 ? idx + 1 : "end";
+    },
+    [questions],
+  );
+
+  // Shared advance used by the OK button, Enter/↓, and choice auto-advance.
+  const advance = useCallback(
+    (answersObj: Record<string, unknown>) => {
+      if (!current) return;
+      const err = validateAnswer(current, answersObj[current.id]);
+      if (err) {
+        setError(err);
+        return;
+      }
+      setError(null);
+      const next = resolveNext(current, index, answersObj[current.id]);
+      if (next === "end") {
+        submit(answersObj);
+      } else {
+        setHistory((h) => [...h, index]); // remember where we came from
+        setDirection(1);
+        setIndex(next);
+      }
+    },
+    [current, index, resolveNext, submit],
+  );
+
+  const goNext = useCallback(() => advance(answers), [advance, answers]);
 
   const goPrev = useCallback(() => {
-    if (index > 0) {
-      setError(null);
-      setDirection(-1);
-      setIndex((i) => i - 1);
-    }
-  }, [index]);
+    if (history.length === 0) return;
+    const prev = history[history.length - 1];
+    setHistory(history.slice(0, -1));
+    setError(null);
+    setDirection(-1);
+    setIndex(prev);
+  }, [history]);
 
   // Keyboard navigation: Enter / ↓ to advance, ↑ to go back.
   useEffect(() => {
@@ -115,17 +147,10 @@ export function FormRunner({ formId }: { formId: string }) {
     if (!current) return;
     setAnswers((a) => ({ ...a, [current.id]: value }));
     setError(null);
-    // Typeform-style auto-advance for single-select controls.
+    // Typeform-style auto-advance for single-select controls (routes through
+    // `advance`, so branching rules apply here too).
     if (AUTO_ADVANCE_TYPES.has(current.type) && value) {
-      setTimeout(() => {
-        setError(null);
-        if (index < questions.length - 1) {
-          setDirection(1);
-          setIndex((i) => i + 1);
-        } else {
-          submit({ ...answers, [current.id]: value });
-        }
-      }, 350);
+      setTimeout(() => advance({ ...answers, [current.id]: value }), 350);
     }
   }
 
@@ -280,7 +305,7 @@ export function FormRunner({ formId }: { formId: string }) {
         <div className="absolute bottom-6 right-6 z-10 flex overflow-hidden rounded-lg border border-neutral-200 shadow-sm dark:border-neutral-700">
           <button
             onClick={goPrev}
-            disabled={index === 0}
+            disabled={history.length === 0}
             className="bg-neutral-900 p-2.5 text-white transition-colors hover:bg-neutral-700 disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900"
             aria-label="Previous question"
           >
