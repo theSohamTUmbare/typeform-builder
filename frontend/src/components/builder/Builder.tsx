@@ -333,6 +333,7 @@ export function Builder({ formId }: { formId: string }) {
           <BuilderPreview
             question={selected}
             index={selected ? form.questions.findIndex((q) => q.id === selected.id) : 0}
+            onPatch={patchQuestion}
           />
         </main>
 
