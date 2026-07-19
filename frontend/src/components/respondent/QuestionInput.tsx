@@ -31,8 +31,12 @@ export function QuestionInput({
 }: QuestionInputProps) {
   const disabled = preview;
 
+  // Enter advances from single-line inputs. (Multi-line text uses Enter for a
+  // newline and advances via the OK button.) The parent's global key handler
+  // deliberately ignores keys while a field is focused, so this is the *only*
+  // place Enter is handled for these inputs — no double-advance.
   const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey && onEnter) {
+    if (e.key === "Enter" && onEnter) {
       e.preventDefault();
       onEnter();
     }
@@ -66,10 +70,9 @@ export function QuestionInput({
         <textarea
           rows={3}
           className="w-full resize-none border-b-2 border-neutral-300 bg-transparent pb-2 text-xl outline-none transition-colors placeholder:text-neutral-400 focus:border-accent dark:border-neutral-600"
-          placeholder="Type your answer here… (Shift + Enter for a new line)"
+          placeholder="Type your answer here…"
           value={(value as string) ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          onKeyDown={handleKey}
           autoFocus={autoFocus}
           disabled={disabled}
         />

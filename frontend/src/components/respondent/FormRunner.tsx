@@ -123,15 +123,18 @@ export function FormRunner({ formId }: { formId: string }) {
     setIndex(prev);
   }, [history]);
 
-  // Keyboard navigation: Enter / ↓ to advance, ↑ to go back.
+  // Keyboard navigation: Enter / ↓ to advance, ↑ to go back. When a form field
+  // is focused, we let the field handle its own keys — single-line inputs
+  // advance via their own Enter handler, and textareas keep Enter/arrows for
+  // editing. This avoids a double-advance (the bug where Enter skipped a
+  // question).
   useEffect(() => {
     if (phase !== "questions") return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (e.key === "Enter" && tag !== "TEXTAREA") {
-        e.preventDefault();
-        goNext();
-      } else if (e.key === "ArrowDown") {
+      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (inField) return;
+      if (e.key === "Enter" || e.key === "ArrowDown") {
         e.preventDefault();
         goNext();
       } else if (e.key === "ArrowUp") {

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Answer, Form, FormStatus, Response
-from ..validation import validate_submission
+from ..validation import reachable_questions, validate_submission
 from .. import schemas
 
 router = APIRouter(prefix="/api/public/forms", tags=["public"])
@@ -62,7 +62,11 @@ def submit_response(
     form = _get_published_form_or_404(db, form_id)
 
     answers_by_qid = {a.question_id: a.value for a in payload.answers}
-    errors = validate_submission(form.questions, answers_by_qid)
+    # Only validate the questions the respondent actually reached — branching
+    # (logic jumps) can legitimately skip later questions, including required
+    # ones, so validating the whole form would wrongly reject the submission.
+    path = reachable_questions(form.questions, answers_by_qid)
+    errors = validate_submission(path, answers_by_qid)
     if errors:
         raise HTTPException(status_code=422, detail={"errors": errors})
 

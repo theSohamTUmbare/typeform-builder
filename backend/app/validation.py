@@ -77,3 +77,46 @@ def validate_submission(questions: list[Question], answers_by_qid: dict) -> dict
         if err:
             errors[q.id] = err
     return errors
+
+
+END_TARGET = "__end__"
+
+
+def _resolve_next(question: Question, idx: int, value, questions: list[Question]):
+    """Mirror of the client's branching resolver: given an answer, return the
+    next question index, or "end". Falls back to the next question in order."""
+    rules = (question.options or {}).get("logic")
+    if isinstance(rules, list) and rules:
+        answer_val = value[0] if isinstance(value, list) else value
+        answer_str = "" if answer_val is None else str(answer_val)
+        for rule in rules:
+            if isinstance(rule, dict) and rule.get("value") == answer_str:
+                target = rule.get("to")
+                if target == END_TARGET:
+                    return "end"
+                for i, q in enumerate(questions):
+                    if q.id == target:
+                        return i
+    return idx + 1 if idx + 1 <= len(questions) - 1 else "end"
+
+
+def reachable_questions(
+    questions: list[Question], answers_by_qid: dict
+) -> list[Question]:
+    """Walk the branching path a respondent actually took, so submission
+    validation only considers questions they were shown — questions skipped by
+    logic jumps are never required."""
+    path: list[Question] = []
+    idx = 0
+    visited: set[str] = set()
+    while 0 <= idx < len(questions):
+        q = questions[idx]
+        if q.id in visited:  # guard against accidental loops
+            break
+        visited.add(q.id)
+        path.append(q)
+        nxt = _resolve_next(q, idx, answers_by_qid.get(q.id), questions)
+        if nxt == "end":
+            break
+        idx = nxt
+    return path
